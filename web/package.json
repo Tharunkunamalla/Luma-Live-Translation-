@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node prepare-release.mjs --preview",
+    "prebuild": "node prepare-release.mjs --preview",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
