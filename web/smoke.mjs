@@ -37,7 +37,11 @@ try {
     await page.locator('summary').first().click()
     assert.equal(await page.locator('details[open]').count(),1)
     await page.locator('header .outline').click()
-    await page.getByText('Build pending').waitFor()
+    const direct = page.locator('#download a[download]')
+    const expected = 'https://github.com/Tharunkunamalla/Luma-Live-Translation-/releases/download/v0.1.0-preview.1/Luma-0.1.0-debug.apk'
+    assert.equal(await direct.getAttribute('href'),expected)
+    assert.equal(await page.locator('.intro a[download]').getAttribute('href'),expected)
+    assert.equal(await page.locator('a[href*="/actions/"]').count(),0)
     assert.deepEqual(errors,[])
     console.log(width,'passed')
     await page.close()
