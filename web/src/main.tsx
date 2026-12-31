@@ -47,13 +47,12 @@ const faq=[
 ]
 type Release={file:string,date:string,bytes:number,sha256:string}
 const preview:Release={
-  file:'',bytes:151084822,date:'2026-12-31',
+  file:'./Luma.apk',bytes:151084822,date:'2026-12-31',
   sha256:'18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776'
 }
 
 function useAndroidBuild(){
   const [build,set]=useState(preview)
-  const [status,report]=useState('')
   useEffect(()=>{
     if(location.protocol==='file:') return
     fetch('./release.json',{cache:'no-store'}).then(r=>r.json()).then(async (v:Release)=>{
@@ -62,59 +61,21 @@ function useAndroidBuild(){
       if(head.ok && Number(head.headers.get('content-length'))===v.bytes && v.bytes>0) set({...v,file:'./'+v.file})
     }).catch(()=>{})
   },[])
-  async function save(){
-    if(status.startsWith('Preparing')) return
-    report('Preparing…')
-    try{
-      // Standalone HTML and source checkouts can lack a bundled APK.
-      const chunks: ArrayBuffer[]=[]
-      let next=0,done=0
-      async function worker(){
-        while(next<8){
-          const index=next++
-          const suffix=String(index).padStart(2,'0')
-          for(const base of ['https://raw.githubusercontent.com/Tharunkunamalla/Luma-Live-Translation-/c4313acfccd388e513667f91d74881850743f134/','https://cdn.jsdelivr.net/gh/Tharunkunamalla/Luma-Live-Translation-@c4313acfccd388e513667f91d74881850743f134/']){
-            try{
-              const response=await fetch(base+'part-'+suffix,{credentials:'omit',signal:AbortSignal.timeout(60000)})
-              if(!response.ok) continue
-              const data=await response.arrayBuffer()
-              if(data.byteLength!==(index===8-1?3326589:8388608)) continue
-              chunks[index]=data
-              break
-            }catch{ /* Try the second host. */ }
-          }
-          if(!chunks[index]) throw Error('Missing APK data')
-          report('Preparing '+Math.round(++done/8*95)+'%')
-        }
-      }
-      const results=await Promise.allSettled([worker(),worker(),worker()])
-      if(results.some(r=>r.status==='rejected')) throw Error('Download incomplete')
-      const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
-      const bytes=await new Response(stream).arrayBuffer()
-      const digest=await crypto.subtle.digest('SHA-256',bytes)
-      const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
-      if(bytes.byteLength!==preview.bytes || hex!==preview.sha256) throw Error('Wrong file')
-      const link=document.createElement('a')
-      link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}))
-      link.download='Luma.apk'
-      document.body.append(link)
-      link.click()
-      link.remove()
-      setTimeout(()=>URL.revokeObjectURL(link.href),90000)
-      report('')
-    }catch{ report('Retry download') }
-  }
   function button(label:string){
-    return build.file ? <a className="primary" download="Luma.apk" href={build.file}>{label}</a> :
-      <button className="primary" disabled={status.startsWith('Preparing')} onClick={save} aria-live="polite">{status||label}</button>
+    return <a className="primary" download="Luma.apk" href={build.file}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+      {label}
+    </a>
   }
   return {date:build.date,button}
 }
 function Download({build}:{build:ReturnType<typeof useAndroidBuild>}){
-  return <section id="download"><Lens/><div>
+  return <section id="download"><Lens/><div className="get-luma">
+    <div className="app-tile" aria-hidden="true"><Lens small/></div>
     <h2>Get <em>Luma.</em></h2>
-    {build.button('Download Android APK ↓')}
-    <p>Updated <time dateTime={build.date}>{build.date}</time></p>
+    <p>Translate captions right where you watch.</p>
+    {build.button('Download Android APK')}
+    <small>Updated on <time dateTime={build.date}>{new Date(build.date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time></small>
   </div></section>
 }
 
