@@ -113,7 +113,8 @@ class LensService : Service() {
         val input=reader ?: return
         session=scope.launch {
             try {
-                input.acquireLatestImage()?.close()
+                // A paused video or a still slide may produce only one frame.
+                // Wait for the controls to clear before taking the latest image.
                 delay(480)
                 val bitmap=withTimeoutOrNull(5000) {
                     withContext(Dispatchers.Default) {
@@ -127,11 +128,13 @@ class LensService : Service() {
                 }
                 if (bitmap==null) { fail(); return@launch }
                 overlay.select(bitmap) { area ->
+                    val (left,top,width,height)=area.pixels(bitmap.width,bitmap.height)
+                    val first=Bitmap.createBitmap(bitmap,left,top,width,height)
                     overlay.panel(area,{ paused ->
                         session?.cancel()
                         if (paused) overlay.show("Paused","Luma") else read(area)
                     },::preview)
-                    read(area)
+                    read(area,first)
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { if (isActive) fail() }
@@ -154,16 +157,17 @@ class LensService : Service() {
         return Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(packed) }
     }
 
-    private fun read(area: Area) {
+    private fun read(area: Area, initial: Bitmap? = null) {
         session?.cancel()
         val input=reader ?: return
         session=scope.launch {
             val filter=Stabilizer()
-            var last: Bitmap?=null
+            var last: Bitmap?=initial
             var raw=""
             var idle=0
             var output: Job?=null
             try {
+                if (initial != null) raw = engine.read(initial)
                 delay(300)
                 while (isActive && Settings.canDrawOverlays(this@LensService)) {
                     val previous=last
