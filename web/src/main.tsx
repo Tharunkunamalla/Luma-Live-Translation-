@@ -124,6 +124,19 @@ function App(){
     localStorage.setItem('luma-theme',dark?'dark':'light')
   },[dark])
   useEffect(()=>{
+    function navigate(event:MouseEvent){
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return
+      const link=event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+      if(!link||!link.hash||matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const target=document.getElementById(link.hash.slice(1))
+      if(!target) return
+      event.preventDefault()
+      if(location.hash!==link.hash) history.pushState(null,'',link.hash)
+      if(!target.hasAttribute('tabindex')) target.tabIndex=-1
+      target.focus({preventScroll:true})
+      target.scrollIntoView({behavior:'smooth',block:'start'})
+    }
+    document.addEventListener('click',navigate)
     const mm=gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
       const story=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.cinema',start:'top top',end:'bottom bottom',scrub:.45}})
@@ -161,7 +174,10 @@ function App(){
         .from('.privacy-copy li',{opacity:0,x:26,stagger:.25,duration:.46},.36)
         .from('.privacy-copy svg path',{strokeDashoffset:1,duration:.27,stagger:.13},.91)
     })
-    return ()=>mm.revert()
+    return ()=>{
+      document.removeEventListener('click',navigate)
+      mm.revert()
+    }
   },[])
   return <>
     <header id="top"><a href="#home" className="brand"><Lens small/>luma</a>
