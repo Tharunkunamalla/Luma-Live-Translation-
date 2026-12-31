@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+.env*
+!.env.example
+*.log
+captures/
+*.iml
+.vscode/
