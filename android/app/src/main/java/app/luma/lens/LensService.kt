@@ -103,7 +103,7 @@ class LensService : Service() {
                 display?.setSurface(next.surface)
             }
             old?.close()
-            preview()
+            overlay.ready(::preview)
         } catch (_: Exception) { fail() }
     }
 
@@ -113,7 +113,8 @@ class LensService : Service() {
         val input=reader ?: return
         session=scope.launch {
             try {
-                delay(650)
+                input.acquireLatestImage()?.close()
+                delay(480)
                 val bitmap=withTimeoutOrNull(5000) {
                     withContext(Dispatchers.Default) {
                         var frame: Bitmap?=null
