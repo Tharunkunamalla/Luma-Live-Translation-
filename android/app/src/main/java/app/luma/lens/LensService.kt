@@ -47,7 +47,7 @@ class LensService : Service() {
         }
         if (projection != null) return START_NOT_STICKY
         try {
-            val manager = getSystemService(NotificationManager::class.java)
+            val manager = requireNotNull(getSystemService(NotificationManager::class.java))
             manager.createNotificationChannel(NotificationChannel("screen","Screen translation",NotificationManager.IMPORTANCE_LOW))
             val stop = PendingIntent.getService(this,0,Intent(this,LensService::class.java).setAction("stop"),
                 PendingIntent.FLAG_IMMUTABLE)
@@ -58,14 +58,14 @@ class LensService : Service() {
             val grant = requireNotNull(intent.getParcelableExtra<Intent>("grant"))
             source = intent.getStringExtra("from") ?: "auto"
             target = intent.getStringExtra("to") ?: "en"
-            val mp = requireNotNull(getSystemService(MediaProjectionManager::class.java)
+            val mp = requireNotNull(requireNotNull(getSystemService(MediaProjectionManager::class.java))
                 .getMediaProjection(Activity.RESULT_OK,grant))
             projection=mp
             mp.registerCallback(callback,Handler(mainLooper))
             registerReceiver(lock, IntentFilter(Intent.ACTION_SCREEN_OFF))
             registered=true
             val metrics = android.util.DisplayMetrics()
-            getSystemService(android.view.WindowManager::class.java).defaultDisplay.getRealMetrics(metrics)
+            requireNotNull(getSystemService(android.view.WindowManager::class.java)).defaultDisplay.getRealMetrics(metrics)
             resize(metrics.widthPixels, metrics.heightPixels)
         } catch (_: Exception) { fail() }
         return START_NOT_STICKY
@@ -82,7 +82,7 @@ class LensService : Service() {
         if (Build.VERSION.SDK_INT < 34) {
             val m = android.util.DisplayMetrics()
             @Suppress("DEPRECATION")
-            getSystemService(android.view.WindowManager::class.java).defaultDisplay.getRealMetrics(m)
+            requireNotNull(getSystemService(android.view.WindowManager::class.java)).defaultDisplay.getRealMetrics(m)
             resize(m.widthPixels,m.heightPixels)
         } else preview()
     }
@@ -168,7 +168,7 @@ class LensService : Service() {
                     val previous=last
                     val changed=withContext(Dispatchers.Default) {
                         input.acquireLatestImage()?.use { it.crop(area) }?.let {
-                            if (it.sameAs(previous)) { it.recycle(); null } else it
+                            if (previous!=null && it.sameAs(previous)) { it.recycle(); null } else it
                         }
                     }
                     if (changed!=null) {
