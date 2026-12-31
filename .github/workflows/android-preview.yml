@@ -1,0 +1,40 @@
+name: Publish verified Android preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-preview.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: v0.1.0-preview.1
+      APK: Luma-0.1.0-debug.apk
+    steps:
+      - name: Retrieve the emulator-tested build and verify its identity
+        run: |
+          gh run download 52949641565 -n Luma-Android-debug
+          mv app-debug.apk "$APK"
+          echo "18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776  $APK" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify "$APK"
+      - name: Publish only the pinned preview
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$APK" SHA256SUMS --prerelease \
+              --target e0f6b71c564d56076658aca5c303acbc147a5780 \
+              --title "Luma 0.1.0 · Android testing preview" \
+              --notes "Debug APK for Android 10 and newer. Experimental camera, voice and video inputs. Tested for startup and sample captions on Android 14. Live screen translation still needs physical-device testing."
+          fi
+      - name: Download anonymously and compare bytes
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$APK" -o /tmp/anonymous.apk
+          cmp "$APK" /tmp/anonymous.apk
+          stat -c '%s bytes' /tmp/anonymous.apk
