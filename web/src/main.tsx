@@ -7,16 +7,35 @@ import {Demo} from './Demo'
 import './style.css'
 
 gsap.registerPlugin(ScrollTrigger)
-function Phone(){
-  return <div className="phone" aria-label="Example of the Luma overlay in a listening room">
-    <div className="status">9:41 <b>▴ ▴　▰</b></div>
-    <strong>‹　Listening room <b>···</b></strong>
-    <div className="room"><small>●　 LIVE　 /　 PARIS</small>
-      <h3>Paris after dark</h3>
-      <div className="faces">{['Émile','Mia','Ana'].map(n=><div key={n}><i>{n[0]}</i>{n}</div>)}</div>
+function Film(){
+  return <div className="device">
+    <div className="screen">
+      <svg aria-hidden="true" viewBox="0 0 900 400" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stopColor="#377bea"/><stop offset=".58" stopColor="#b7eaff"/><stop offset="1" stopColor="#ffefc9"/></linearGradient>
+          <linearGradient id="lake" x2="0" y2="1"><stop stopColor="#98d6ff"/><stop offset="1" stopColor="#164293"/></linearGradient>
+        </defs>
+        <path d="M0 0H900V400H0Z" fill="url(#sky)"/>
+        <circle cx="557" cy="153" r="68" fill="#fffde5"/>
+        <path d="M0 205L87 134 172 179 302 58 382 155 407 128 494 198 534 170 620 212 746 107 900 189V310H0" fill="#6dacf3"/>
+        <path d="M170 181L302 58 382 155 315 108 334 144 284 104 250 153 259 121 M645 192L746 107 809 142 752 126 764 148 732 132" fill="#e8f8ff"/>
+        <path d="M0 110Q130 97 300 216L412 234 490 263 720 194 900 78V315H0" fill="#377fcf"/>
+        <path d="M0 155L160 188 260 242 430 269H530L740 205 900 140V330H0" fill="#1453a7"/>
+        <path d="M0 270H900V400H0Z" fill="url(#lake)"/>
+        {Array.from({length:35},(_,i)=><path key={i} d={'M'+(490+Math.sin(i*33)*64)+' '+(272+3*i)+'h'+(24+64*Math.cos(i*42))} stroke="#fffce3" strokeWidth="2" opacity=".48"/>)}
+        <g className="shore" fill="#071e51"><path d="M0 231L365 296 0 375ZM900 198L628 306 900 365Z"/>
+        {Array.from({length:140},(_,i)=>{
+          const x=i%2?i*2:900-i*1.7
+          const h=(145-i*.93)*(.45+.55*Math.cos(i*13)**2)
+          return <path key={i} transform={'translate('+x+' '+(279+i*.15)+') scale('+h/100+')'} d="M0 -100L-13 -48 -7 -50 -22 -17 -13 -21 -29 4H29L13 -21 22 -17 7 -50 13 -48Z"/>
+        })}</g>
+        <path d="M573 82q10 -2 15 5q2 -9 13 -10M615 103q8 -2 12 4q2 -8 10 -8M529 98q6 -2 10 4q3 -9 10 -7" stroke="#153771" strokeWidth="2.5" fill="none"/>
+      </svg>
+      <div className="movie">‹　 Beyond the Alps <span>CC　 ⋯</span></div>
+      <div className="caption" lang="fr">Regarde comme le ciel est bleu.<i/></div>
+      <div className="translated"><Lens small/>Look how blue the sky is.</div>
+      <div className="track"/>
     </div>
-    <div className="speech"><small>Émile</small>Le dernier train part<br/> à minuit.<div className="corners"/></div>
-    <div className="translation"><small><b>―　　 Ⅱ　 ×</b>◎　 FR → EN</small>The last train leaves at midnight.</div>
   </div>
 }
 const faq=[
@@ -36,9 +55,9 @@ function Download(){
       if(head.ok && Number(head.headers.get('content-length'))===v.bytes && v.bytes>0) set(v)
     }).catch(()=>{})
   },[])
-  return <section id="download"><Lens/><div><small>ANDROID　 /　 {build?.version??'PREVIEW'}</small>
+  return <section id="download"><Lens/><div>
     <h2>Get <em>Luma.</em></h2>
-    {build?<><a className="primary" download href={'./'+build.file}>Download Android APK ↓</a>
+    {build?<><a className="primary" download href={'./'+build.file}>Download {build.version} APK ↓</a>
       <p>{build.date} · Android {build.minAndroid}+ · {(build.bytes/1048576).toFixed(1)} MB</p>
       <code>SHA-256 {build.sha256}</code><p>{build.version.endsWith('-debug') && 'Debug build for testing. '}Verify the checksum, extract the APK if needed and open it on Android.</p></>
       :<p><strong>Build pending</strong> · Android 10 and up<br/>This preview has no bundled APK.<br/><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./actions/workflows/verify.yml">View Android builds on GitHub ↗</a></p>}
@@ -46,55 +65,80 @@ function Download(){
   </section>
 }
 
+
+const scenes=[
+  ['Films','Regarde comme le ciel est bleu.','Look how blue the sky is.'],
+  ['Lectures','La luz viaja en ondas.','Light travels in waves.'],
+  ['Meetings','Wir sehen uns am Montag.','See you on Monday.']
+]
 function App(){
+  const [dark,toggle]=useState(()=>localStorage.getItem('luma-theme')==='dark')
+  const [scene,select]=useState(0)
+  useEffect(()=>{
+    document.documentElement.dataset.theme=dark?'dark':'light'
+    localStorage.setItem('luma-theme',dark?'dark':'light')
+  },[dark])
   useEffect(()=>{
     const mm=gsap.matchMedia()
-    mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{
-      gsap.timeline({scrollTrigger:{trigger:'#how',start:'top top',end:'+=105%',pin:true,scrub:.5}})
-        .fromTo('.story .phone',{rotationY:-24,rotationZ:9},{rotationY:0,rotationZ:0,duration:2},0)
-        .from('.story .corners',{scale:1.25,opacity:0,duration:.6},.2)
-        .from('.story .translation',{opacity:0,z:-30,y:26,duration:.6},1)
-        .to('.story .translation',{z:55,x:-18,duration:.4},1.6)
-        .from('.story li',{opacity:.3,stagger:.6,duration:.45},0)
-        .to('.story .lens',{rotation:28,scale:.85,duration:2},0)
+    mm.add('(prefers-reduced-motion: no-preference)',()=>{
+      const story=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.cinema',start:'top top',end:'bottom bottom',scrub:.45}})
+      story.to('.device',{rotationX:0,scale:1.28,duration:1})
+        .to('.shore',{scale:1.12,transformOrigin:'50% 100%',duration:3},0)
+        .fromTo('.caption i',{opacity:0,scale:1.8},{opacity:1,scale:1,duration:.6},.36)
+        .from('.translated',{y:60,opacity:0,scale:.75,duration:.6},1)
+        .to('.caption i',{opacity:0,duration:.5},1.6)
+        .to('.translated',{yPercent:-110,scale:1.12,duration:.8},2)
+        .to('.device',{scale:1,rotationY:-9,duration:.8},2.2)
+      gsap.utils.toArray<HTMLElement>('.beat').forEach((item,i)=>{
+        if(i) story.from(item,{opacity:0,y:50,duration:.24},i-.12)
+        if(i<2) story.to(item,{opacity:0,y:-48,duration:.22},i+.68)
+      })
+      gsap.to('.device',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'.cinema',start:'top 80%',end:'top top',scrub:true}})
+      gsap.utils.toArray<HTMLElement>('.rise').forEach(el=>{
+        gsap.from(el,{y:72,opacity:0,duration:.85,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 94%',toggleActions:'play none none reverse'}})
+      })
+      gsap.utils.toArray<HTMLElement>('.belt').forEach((el,i)=>gsap.fromTo(el,{xPercent:i?-24:0},{xPercent:i?0:-24,ease:'none',scrollTrigger:{trigger:'.languages',start:'top bottom',end:'bottom top',scrub:true}}))
+      gsap.to('.shield',{rotation:360,ease:'none',scrollTrigger:{trigger:'#privacy',start:'top bottom',end:'bottom top',scrub:true}})
     })
     return ()=>mm.revert()
   },[])
   return <>
-    <header><a className="brand" href="#home"><Lens small/>luma</a>
-      <nav><a href="#how">How it works</a><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
-      <a className="outline" href="#download">Get Luma　↗</a>
+    <header><a href="#home" className="brand"><Lens small/>luma</a>
+      <nav><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+      <div className="tools"><button className="theme" aria-label={dark?'Switch to light mode':'Switch to dark mode'} onClick={()=>toggle(!dark)}>
+        <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></>:<path d="M21 14a9 9 0 0 1-11-11A9.3 9.3 0 1 0 21 14Z"/>}</svg></button>
+      <a className="outline" href="#download">Get Luma ↗</a></div>
     </header>
     <main id="home">
-      <section className="hero split">
-        <div className="intro"><small>◩　 LIVE CAPTION TRANSLATION　 /　 ANDROID</small>
+      <div className="opening">
+        <section className="intro">
           <h1>Stay in the<br/><em>conversation.</em></h1>
           <p>Draw a box around live captions. Read them in your language, right over the app you’re using.</p>
           <div className="buttons"><a className="primary" href="#download">↓　Download for Android</a><a href="#demo">▷　Try the demo</a></div>
-        </div>
-        <div className="visual"><Lens/><Phone/></div>
-        <a href="#how" className="baseline">01　 /　 CAPTION LENS <span>SCROLL TO EXPLORE　 ↓</span></a>
-      </section>
-      <section className="split story" id="how">
-        <div className="visual"><Lens/><Phone/></div>
-        <div><small>HOW IT WORKS</small><h2>One box.<br/><em>Any moment.</em></h2>
-          <ol><li>Frame the subtitles in the preview.</li><li>Let Luma detect the language.</li><li>Read the translation as the captions change.</li></ol>
-        </div>
+        </section>
+        <section className="cinema" id="how"><div className="sticky">
+          <Lens/><Film/>
+          <div className="beats">
+            <div className="beat"><h2>Frame the <em>words.</em></h2><p>Drag the corners around the subtitles you want to read.</p></div>
+            <div className="beat"><h2>Read your <em>language.</em></h2><p>Luma detects the language and translates the selected text on your phone.</p></div>
+            <div className="beat"><h2>Keep the <em>view.</em></h2><p>Move the floating caption away from the action or tap to minimize it.</p></div>
+          </div>
+        </div></section>
+      </div>
+      <section className="languages"><div className="belt">Hello　 Bonjour　 నమస్కారం　 Hola　 Hallo　 Ciao</div>
+        <h2 className="rise">One lens.<br/><em>Many languages.</em></h2>
+        <p>Start with Latin-script captions. Choose English, Telugu, Hindi or another supported translation language.</p>
+        <div className="belt">Hola　 नमस्ते　 Hello　 Bonjour　 నమస్కారం　 Hallo</div>
       </section>
       <Demo/>
-      <section id="features" className="paper">
-        <small>03　 /　 FEATURES</small><h2>Keep watching.<br/><em>Keep up.</em></h2>
-        {[
-          ['⌜　　⌟','Choose the area','Draw around a single line or a whole caption block. Use the corner handles to leave player controls outside.'],
-          ['FR → TE','Choose the language','Start with automatic detection or pick a source. Download the language models once to read offline.'],
-          ['⠿　◎','Move the lens','Drag the translated caption away from the action. Tap the language label to minimize it or tap the text for the original.']
-        ].map(([icon,title,copy])=><article key={title}><code>{icon}</code><h3>{title}</h3><p>{copy}</p></article>)}
+      <section className="moments split" id="features">
+        <div className="rise"><h2>From class<br/>to <em>credits.</em></h2><p>Turn on captions in your player or meeting app. Luma reads the words already on screen.</p>
+        <div className="buttons">{scenes.map(([name],i)=><button key={name} aria-pressed={i===scene} onClick={()=>select(i)}>{name}</button>)}</div></div>
+        <div key={scene} className="example"><span>{scenes[scene][1]}</span><div><Lens small/>{scenes[scene][2]}</div></div>
       </section>
-      <section className="split" id="privacy"><div><small>04　 /　 PRIVACY</small><h2>Your screen.<br/><em>Your call.</em></h2>
-        <p>Android asks before sharing. Choose one app when available. Overlay permission lets Luma float above it. The preview stays in memory, and only your selection goes to on-device text recognition.</p>
-        <p>The lens keeps no caption history, uses no microphone and sends no screenshots to a server.</p></div>
-        <div id="faq"><small>FREQUENT QUESTIONS</small>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
-      </section>
+      <section className="split" id="privacy"><div className="seal"><div className="shield"><Lens small/></div><svg viewBox="0 0 64 64" width="68" stroke="currentColor" fill="none" strokeWidth="4"><rect x="12" y="26" width="40" height="32" rx="8"/><path d="M20 26V16a12 12 0 0 1 24 0v10M32 38v9"/></svg></div>
+        <div className="rise"><h2>On your <em>device.</em></h2><p>Download your language models once to translate offline. The screen lens saves no caption history and uses no microphone.</p><p>Android asks before sharing. Stop from the floating panel or notification at any time.</p></div></section>
+      <section id="faq" className="split"><h2 className="rise">Good to <em>know.</em></h2><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
       <Download/>
     </main>
     <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./blob/main/docs/verification.md">Build notes ↗</a></footer>
