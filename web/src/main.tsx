@@ -142,7 +142,13 @@ function App(){
       gsap.utils.toArray<HTMLElement>('.rise').forEach(el=>{
         gsap.from(el,{y:72,opacity:0,duration:.85,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 94%',toggleActions:'play none none reverse'}})
       })
-      gsap.utils.toArray<HTMLElement>('.belt').forEach((el,i)=>gsap.fromTo(el,{xPercent:i?-24:0},{xPercent:i?0:-24,ease:'none',scrollTrigger:{trigger:'.languages',start:'top bottom',end:'bottom top',scrub:true}}))
+      const orbit=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+        trigger:'.lingua',start:'top bottom',end:'bottom top',scrub:.38
+      }})
+      orbit.fromTo('.meridians',{rotation:-32},{rotation:12,transformOrigin:'50% 50%',duration:1},0)
+        .fromTo('.globe',{scale:.82},{scale:1,duration:.48,ease:'power2.out'},0)
+        .fromTo('.greeting',{y:(i)=>i%2?36:64,opacity:0},{y:0,opacity:1,duration:.19,stagger:.052,ease:'power2.out'},.05)
+        .to('.greeting',{y:(i)=>i%2?-32:-14,duration:.45},.55)
       const privacy=gsap.timeline({
         defaults:{ease:'power1.inOut'},
         scrollTrigger:{trigger:'#privacy',start:'top 82%',end:()=>'+='+Math.max(innerHeight*.68,document.getElementById('privacy')!.offsetHeight-innerHeight*.22),scrub:.42}
@@ -180,10 +186,33 @@ function App(){
           </div>
         </div></section>
       </div>
-      <section className="languages"><div className="belt">Hello　 Bonjour　 నమస్కారం　 Hola　 Hallo　 Ciao</div>
-        <h2 className="rise">One lens.<br/><em>Many languages.</em></h2>
-        <p>Start with Latin-script captions. Choose English, Telugu, Hindi or another supported translation language.</p>
-        <div className="belt">Hola　 नमस्ते　 Hello　 Bonjour　 నమస్కారం　 Hallo</div>
+      <section className="languages" aria-labelledby="language-title">
+        <div className="language-copy">
+          <h2 id="language-title">One lens.<br/><em>Many languages.</em></h2>
+          <p>Start with captions in Latin script. Read them in English, Telugu, Hindi or another supported language.</p>
+          <a href="#demo">Try a translation <span aria-hidden="true">↓</span></a>
+        </div>
+        <div className="lingua" aria-hidden="true">
+          <div className="globe">
+            <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth=".85">
+              <g className="meridians">
+                <circle cx="200" cy="200" r="196"/>
+                {Array.from({length:9},(_,i)=>{
+                  const y=(i-4)*39
+                  const x=Math.sqrt(196**2-y**2)
+                  return <g key={i}>
+                    <ellipse cx="200" cy="200" rx={196*Math.sin(i*Math.PI/18)} ry="196"/>
+                    <path d={`M${200-x} ${200+y}h${2*x}`}/>
+                  </g>
+                })}
+              </g>
+              <ellipse cx="200" cy="200" rx="245" ry="78" transform="rotate(-26 200 200)" strokeWidth="1.6"/>
+            </svg>
+            <Lens small/>
+          </div>
+          {[['fr','Bonjour','French'],['te','నమస్కారం','Telugu'],['en','Hello','English'],['hi','नमस्ते','Hindi'],['es','Hola','Spanish']].map(([lang,word,name])=>
+            <div className="greeting" key={lang}><span lang={lang}>{word}</span><small>{name}</small></div>)}
+        </div>
       </section>
       <Demo/>
       <section className="moments split" id="features">
