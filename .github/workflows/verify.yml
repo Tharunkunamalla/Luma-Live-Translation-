@@ -2,6 +2,7 @@ name: Luma builds
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -55,3 +56,66 @@ jobs:
         with:
           name: Luma-React
           path: web/dist
+  package:
+    needs: [android, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Luma-Android-debug
+          path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: Luma-React
+          path: web/dist
+      - name: Package the signed debug APK with the React site
+        run: |
+          (cd apk && sha256sum --check SHA256SUMS)
+          cd web
+          node prepare-release.mjs ../apk/app-debug.apk 0.1.0-debug "$(cut -d' ' -f1 ../apk/SHA256SUMS)"
+          cp public/*.apk public/release.json dist/
+          cd dist
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/release.json -o /tmp/release.json
+          file=$(node -p 'require("/tmp/release.json").file')
+          curl -fsS "http://127.0.0.1:4173/$file" -o /tmp/luma.apk
+          cmp /tmp/luma.apk ../../apk/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luma-site-with-APK
+          path: web/dist
+          compression-level: 0
+  preview:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Luma-Android-debug
+          path: apk
+      - name: Launch disposable Android 14 device
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64'
+          echo no | avdmanager create avd -n luma -k 'system-images;android-34;google_apis;x86_64' --device pixel_6
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          emulator -avd luma -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > /tmp/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -50 /tmp/emulator.log; exit 1; }
+          adb shell input keyevent 82
+          python3 android/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-sample-screens
+          path: |
+            home.png
+            sample.png
