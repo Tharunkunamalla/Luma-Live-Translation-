@@ -46,21 +46,29 @@ const faq=[
   ['How do I stop sharing?', 'Tap Stop on the floating panel or its notification. Pause suspends reading while sharing stays active. Locking the phone ends the session.']
 ]
 type Release={file:string,version:string,bytes:number,date:string,sha256:string,minAndroid:string}
-function Download(){
+const preview:Release={
+  file:'https://github.com/Tharunkunamalla/Luma-Live-Translation-/releases/download/v0.1.0-preview.1/Luma-0.1.0-debug.apk',
+  version:'0.1.0-debug',bytes:151084822,date:'2026-12-31',minAndroid:'10',
+  sha256:'18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776'
+}
+function useAndroidBuild(){
   const [build,set]=useState<Release>()
   useEffect(()=>{
+    if(location.protocol==='file:') return
     fetch('./release.json').then(r=>r.json()).then(async (v:Release)=>{
       if(!v || !/^luma-[a-z0-9.-]+\.apk$/i.test(v.file) || !/^[a-f0-9]{64}$/.test(v.sha256)) return
       const head=await fetch('./'+v.file,{method:'HEAD'})
       if(head.ok && Number(head.headers.get('content-length'))===v.bytes && v.bytes>0) set(v)
     }).catch(()=>{})
   },[])
+  return build ? {...build,file:'./'+build.file} : preview
+}
+function Download({build}:{build:Release}){
   return <section id="download"><Lens/><div>
     <h2>Get <em>Luma.</em></h2>
-    {build?<><a className="primary" download href={'./'+build.file}>Download {build.version} APK ↓</a>
+    <a className="primary" download href={build.file}>Download Android APK ↓</a>
       <p>{build.date} · Android {build.minAndroid}+ · {(build.bytes/1048576).toFixed(1)} MB</p>
-      <code>SHA-256 {build.sha256}</code><p>{build.version.endsWith('-debug') && 'Debug build for testing. '}Verify the checksum, extract the APK if needed and open it on Android.</p></>
-      :<p><strong>Build pending</strong> · Android 10 and up<br/>This preview has no bundled APK.<br/><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./actions/workflows/verify.yml">View Android builds on GitHub ↗</a></p>}
+      <code>SHA-256 {build.sha256}</code><p>{build.version.endsWith('-debug') && 'Debug build for testing. '}Open the APK on your Android phone to install it.</p>
     <a href="#demo">Try the demo ↗</a></div>
   </section>
 }
@@ -72,6 +80,7 @@ const scenes=[
   ['Meetings','Wir sehen uns am Montag.','See you on Monday.']
 ]
 function App(){
+  const build=useAndroidBuild()
   const [dark,toggle]=useState(()=>localStorage.getItem('luma-theme')==='dark')
   const [scene,select]=useState(0)
   useEffect(()=>{
@@ -124,7 +133,7 @@ function App(){
         <section className="intro">
           <h1>Stay in the<br/><em>conversation.</em></h1>
           <p>Draw a box around live captions. Read them in your language, right over the app you’re using.</p>
-          <div className="buttons"><a className="primary" href="#download">↓　Download for Android</a><a href="#demo">▷　Try the demo</a></div>
+          <div className="buttons"><a className="primary" download href={build.file}>↓　Download Android APK</a><a href="#demo">▷　Try the demo</a></div>
         </section>
         <section className="cinema" id="how"><div className="sticky">
           <Lens/><Film/>
@@ -178,9 +187,9 @@ function App(){
         </div>
       </section>
       <section id="faq" className="split"><h2 className="rise">Good to <em>know.</em></h2><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
-      <Download/>
+      <Download build={build}/>
     </main>
-    <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./blob/main/docs/verification.md">Build notes ↗</a></footer>
+    <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/Luma-Live-Translation-/blob/main/docs/verification.md">Build notes ↗</a></footer>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
