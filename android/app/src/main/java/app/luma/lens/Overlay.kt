@@ -118,6 +118,19 @@ class Overlay(private val ctx: Context, private val stop: () -> Unit) {
         original=null
         label=null
     }
+    fun ready(start: ()->Unit) {
+        clear()
+        val bar=LinearLayout(ctx).apply {
+            setBackgroundColor(plum)
+            action("Select area") { start() }
+            action("Stop") { stop() }
+        }
+        root=bar
+        wm.addView(bar,params(min(dp(240),metrics.widthPixels),dp(52)).apply {
+            x=dp(8)
+            y=dp(12)
+        })
+    }
     fun select(frame: Bitmap, accept: (Area)->Unit) {
         clear()
         val page = column()
