@@ -145,7 +145,7 @@ function App(){
       const orbit=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
         trigger:'.lingua',start:'top bottom',end:'bottom top',scrub:.38
       }})
-      orbit.fromTo('.meridians',{rotation:-32},{rotation:12,transformOrigin:'50% 50%',duration:1},0)
+      orbit.fromTo('.globe > svg',{rotation:-14,transformOrigin:'50% 50%'},{rotation:10,duration:1},0)
         .fromTo('.globe',{scale:.82},{scale:1,duration:.48,ease:'power2.out'},0)
         .fromTo('.greeting',{y:(i)=>i%2?36:64,opacity:0},{y:0,opacity:1,duration:.19,stagger:.052,ease:'power2.out'},.05)
         .to('.greeting',{y:(i)=>i%2?-32:-14,duration:.45},.55)
@@ -195,7 +195,7 @@ function App(){
         <div className="lingua" aria-hidden="true">
           <div className="globe">
             <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth=".85">
-              <g className="meridians">
+              <g>
                 <circle cx="200" cy="200" r="196"/>
                 {Array.from({length:9},(_,i)=>{
                   const y=(i-4)*39
