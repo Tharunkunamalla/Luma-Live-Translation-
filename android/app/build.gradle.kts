@@ -30,5 +30,10 @@ dependencies {
     implementation("com.google.mlkit:language-id:17.0.6")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
+    debugImplementation("androidx.camera:camera-camera2:1.4.2")
+    debugImplementation("androidx.camera:camera-lifecycle:1.4.2")
+    debugImplementation("androidx.camera:camera-view:1.4.2")
+    debugImplementation("androidx.media3:media3-exoplayer:1.7.1")
+    debugImplementation("androidx.media3:media3-ui:1.7.1")
     testImplementation("junit:junit:4.13.2")
 }
