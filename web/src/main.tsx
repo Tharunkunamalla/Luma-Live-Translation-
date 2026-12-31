@@ -123,6 +123,37 @@ const scenes=[
   ['Lectures','La luz viaja en ondas.','Light travels in waves.'],
   ['Meetings','Wir sehen uns am Montag.','See you on Monday.']
 ]
+function Footer(){
+  const repository='https://github.com/Tharunkunamalla/Luma-Live-Translation-'
+  const groups=[
+    {title:'Product',links:[['How it works','#how'],['Try the demo','#demo'],['Get Luma','#download']]},
+    {title:'Support',links:[['Privacy','#privacy'],['FAQs','#faq'],['Report an issue',repository+'/issues/new']]},
+    {title:'Project',links:[['GitHub',repository],['Release notes',repository+'/releases'],['Build notes',repository+'/blob/main/docs/verification.md']]}
+  ]
+  return <footer className="site-footer">
+    <div className="footer-grid">
+      <div className="footer-identity">
+        <a href="#top" className="brand" aria-label="Luma home"><Lens small/>luma</a>
+        <p>Live caption translation for Android.<br/>Stay in the <em>conversation.</em></p>
+      </div>
+      {groups.map(({title,links})=>
+        <nav className="footer-links" aria-label={'Footer '+title} key={title}>
+          <h3>{title}</h3>
+          {links.map(([label,url])=><a key={label} href={url}>{label}{url.startsWith('https')&&<span aria-hidden="true">↗</span>}</a>)}
+        </nav>
+      )}
+    </div>
+    <div className="footer-credit">
+      <span>© {new Date().getFullYear()} Luma</span>
+      <span>Built by <a href="https://github.com/Tharunkunamalla">Tharun Kunamalla</a></span>
+      <a className="to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+    <svg className="footer-tide" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({length:32},(_,i)=><path key={i} d={'M-10 '+(10+3*i)+' C340 '+(210-i*5)+' 490 '+(-70+i*7)+' 780 '+(70+i*1.4)+' S1240 '+(90-i*5)+' 1450 '+(28+i*3)}/>)}
+    </svg>
+  </footer>
+}
+
 function App(){
   const build=useAndroidBuild()
   const [dark,toggle]=useState(()=>localStorage.getItem('luma-theme')==='dark')
@@ -166,7 +197,7 @@ function App(){
     return ()=>mm.revert()
   },[])
   return <>
-    <header><a href="#home" className="brand"><Lens small/>luma</a>
+    <header id="top"><a href="#home" className="brand"><Lens small/>luma</a>
       <nav><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
       <div className="tools"><button className="theme" aria-label={dark?'Switch to light mode':'Switch to dark mode'} onClick={()=>toggle(!dark)}>
         <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></>:<path d="M21 14a9 9 0 0 1-11-11A9.3 9.3 0 1 0 21 14Z"/>}</svg></button>
@@ -233,7 +264,7 @@ function App(){
       <section id="faq" className="split"><h2 className="rise">Good to <em>know.</em></h2><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
       <Download build={build}/>
     </main>
-    <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/Luma-Live-Translation-/blob/main/docs/verification.md">Build notes ↗</a></footer>
+    <Footer/>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
