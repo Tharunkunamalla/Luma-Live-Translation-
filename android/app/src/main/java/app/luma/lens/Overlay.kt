@@ -84,7 +84,9 @@ private class Selection(ctx: Context, val frame: Bitmap) : View(ctx) {
 }
 
 class Overlay(private val ctx: Context, private val stop: () -> Unit) {
-    private val wm = ctx.getSystemService(WindowManager::class.java)
+    private val wm = requireNotNull(ctx.getSystemService(WindowManager::class.java))
+    private var compact=false
+    private var title="Luma"
     private val metrics get() = ctx.resources.displayMetrics
     private fun dp(v: Int) = (v*metrics.density).roundToInt()
     private var root: View? = null
@@ -137,7 +139,8 @@ class Overlay(private val ctx: Context, private val stop: () -> Unit) {
     }
     fun show(text: String, pair: String, raw: String = "") {
         output?.text=text
-        label?.text="⠿  $pair"
+        title=pair
+        label?.text=if(compact) "◎" else "⠿  $pair"
         original?.text=raw
     }
     fun panel(area: Area, pause: (Boolean)->Unit, reselect: ()->Unit) {
@@ -160,7 +163,7 @@ class Overlay(private val ctx: Context, private val stop: () -> Unit) {
             wm.updateViewLayout(page,p)
         }
         val rail = LinearLayout(ctx)
-        var compact=false
+        compact=false
         var paused=false
         val body = column()
         val details = column().apply { visibility=View.GONE }
@@ -174,7 +177,7 @@ class Overlay(private val ctx: Context, private val stop: () -> Unit) {
                 body.visibility=if(compact) View.GONE else View.VISIBLE
                 for(i in 1 until rail.childCount) rail.getChildAt(i).visibility=body.visibility
                 p.width=if(compact) dp(80) else width
-                this.text=if(compact) "◎" else "⠿ Luma"
+                this.text=if(compact) "◎" else "⠿ $title"
                 move()
             }
             var sx=0f
@@ -218,7 +221,7 @@ class Overlay(private val ctx: Context, private val stop: () -> Unit) {
         details.addView(raw)
         details.addView(LinearLayout(ctx).apply {
             action("Copy") { ctx.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("Translation",result.text)) }
+                ?.setPrimaryClip(ClipData.newPlainText("Translation",result.text)) }
             action("Size") { result.textSize=if(result.textSize>dp(22)) 17f else 25f }
             action("Shade") { shape.alpha=if(shape.alpha==255) 180 else 255; body.alpha=shape.alpha/255f }
         })
