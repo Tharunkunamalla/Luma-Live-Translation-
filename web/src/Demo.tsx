@@ -43,14 +43,14 @@ export function Demo(){
   }
   const hit=box[0]<=21 && box[0]+box[2]>=79 && box[1]<=66 && box[1]+box[3]>=80
   return <section id="demo" className="split">
-    <div><small>02　/　INTERACTIVE SIMULATION</small>
+    <div>
       <h2>Try the <em>lens.</em></h2>
-      <p>Frame the French line, then move the translation wherever you like. Drag the corner to resize. You can also use Tab and the arrow keys.</p>
+      <p>In this simulation, frame the French line, then move the translation wherever you like. Drag the corner to resize. You can also use Tab and the arrow keys.</p>
       <div className="buttons">
         {['English','తెలుగు','हिन्दी'].map((l,i)=><button key={l} aria-pressed={lang===i+1} onClick={()=>choose(i+1)}>{l}</button>)}
       </div>
       <div className="buttons">
-        <button className="primary" onClick={()=>play(!playing)}>{playing?'Pause':'▷　Play'}</button>
+        <button className="primary" onClick={()=>play(!playing)}>{playing?'Pause':'▶  Play'}</button>
         <button onClick={()=>setBox(start)}>Fit captions</button>
         <button onClick={()=>{play(false);step(0);choose(1);setBox(start);setCard(bubble)}}>Reset</button>
       </div>
