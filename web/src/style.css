@@ -114,9 +114,17 @@ summary{cursor:pointer;display:flex;justify-content:space-between;font-size:clam
 summary:after{content:'+';color:var(--blue)}
 details[open] summary:after{content:'−'}
 details p{font-size:17px}
-#download{padding:14vw 6vw}
+#download{padding:clamp(100px,10vw,170px) 6vw;background:radial-gradient(ellipse closest-side,var(--soft),transparent)}
+.get-luma{position:relative;display:flex;align-items:center;flex-direction:column}
+.app-tile{width:80px;height:80px;display:grid;place-items:center;background:linear-gradient(145deg,#67baff,#175bff 55%,#073cbf);border-radius:24px;box-shadow:inset 0 2px 4px #ffffff80,0 12px 32px #1559fc38,0 0 0 7px var(--bg),0 0 0 8px var(--edge);margin-bottom:32px;transform:rotate(-7deg)}
+.app-tile .mark{color:white;width:60px;height:60px}
+#download .get-luma p{font-size:clamp(16px,1.5vw,21px);margin:16px auto 32px;text-wrap:balance}
+.primary[download]{gap:10px}
+#download .primary{padding:18px 30px;background:linear-gradient(120deg,#246bff,#0947de);box-shadow:inset 0 1px 2px #ffffff50,0 10px 26px #1559fc38}
+#download .primary:hover{filter:brightness(1.1)}
+.get-luma small{font-size:12px;line-height:1.5;color:var(--muted);margin-top:17px;letter-spacing:.02em}
 #download .lens{top:50%;opacity:.32;mask-image:linear-gradient(90deg,black,transparent 35% 65%,black)}
-#download h2{font-size:clamp(72px,11vw,180px);margin-bottom:35px}
+#download h2{font-size:clamp(54px,8vw,124px);margin:0}
 #download a:not(.primary){display:inline-block;margin-top:20px;color:var(--blue)}
 code{display:block;overflow-wrap:anywhere;margin:18px auto;max-width:40em}
 @media(max-width:850px){
