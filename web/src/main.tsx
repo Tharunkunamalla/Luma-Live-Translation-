@@ -20,7 +20,7 @@ function Phone(){
   </div>
 }
 const faq=[
-  ['Does Luma listen to my audio?', 'No. The caption lens reads visible text. Turn on subtitles in the source app first. Audio-only rooms need their own captions.'],
+  ['Does Luma listen to my audio?', 'The caption lens only reads visible text. Turn on subtitles in the source app first. The separate Voice experiment in the debug build uses your system speech service only when you choose Speak once.'],
   ['Which languages work?', 'The reader starts with Latin-script text such as French or Spanish. You can translate into English, Telugu, Hindi and other available ML Kit languages. Choose the source manually for short phrases.'],
   ['Can I use it offline?', 'After the language models download, translation runs on the device. There is no per-caption cloud charge. Network data rates may apply to downloads.'],
   ['Why is my preview blank?', 'Some players and apps protect their screens or block overlays. Try a permitted source with visible captions. Luma cannot read hidden content.'],
@@ -38,10 +38,10 @@ function Download(){
   },[])
   return <section id="download"><Lens/><div><small>ANDROID　 /　 {build?.version??'PREVIEW'}</small>
     <h2>Get <em>Luma.</em></h2>
-    {build?<><a className="primary" download href={'./'+build.file}>Download APK ↓</a>
+    {build?<><a className="primary" download href={'./'+build.file}>Download Android APK ↓</a>
       <p>{build.date} · Android {build.minAndroid}+ · {(build.bytes/1048576).toFixed(1)} MB</p>
-      <code>SHA-256 {build.sha256}</code><p>Verify the checksum, open the APK and follow the Android installer prompts.</p></>
-      :<p><strong>Build pending</strong> · Android 10 and up<br/>The APK will appear here after verification.</p>}
+      <code>SHA-256 {build.sha256}</code><p>{build.version.endsWith('-debug') && 'Debug build for testing. '}Verify the checksum, extract the APK if needed and open it on Android.</p></>
+      :<p><strong>Build pending</strong> · Android 10 and up<br/>This preview has no bundled APK.<br/><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./actions/workflows/verify.yml">View Android builds on GitHub ↗</a></p>}
     <a href="#demo">Try the demo ↗</a></div>
   </section>
 }
@@ -92,12 +92,12 @@ function App(){
       </section>
       <section className="split" id="privacy"><div><small>04　 /　 PRIVACY</small><h2>Your screen.<br/><em>Your call.</em></h2>
         <p>Android asks before sharing. Choose one app when available. Overlay permission lets Luma float above it. The preview stays in memory, and only your selection goes to on-device text recognition.</p>
-        <p>No caption history. No microphone. No screenshots sent to a server.</p></div>
+        <p>The lens keeps no caption history, uses no microphone and sends no screenshots to a server.</p></div>
         <div id="faq"><small>FREQUENT QUESTIONS</small>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </section>
       <Download/>
     </main>
-    <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./releases">Release notes ↗</a></footer>
+    <footer><a className="brand" href="#home"><Lens small/>luma</a><a href="#privacy">Privacy</a><a href="https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./blob/main/docs/verification.md">Build notes ↗</a></footer>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
