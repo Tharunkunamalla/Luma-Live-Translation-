@@ -100,7 +100,7 @@ function App(){
       gsap.utils.toArray<HTMLElement>('.belt').forEach((el,i)=>gsap.fromTo(el,{xPercent:i?-24:0},{xPercent:i?0:-24,ease:'none',scrollTrigger:{trigger:'.languages',start:'top bottom',end:'bottom top',scrub:true}}))
       const privacy=gsap.timeline({
         defaults:{ease:'power1.inOut'},
-        scrollTrigger:{trigger:'#privacy',start:'top 82%',end:'bottom 78%',scrub:.55}
+        scrollTrigger:{trigger:'#privacy',start:'top 82%',end:()=>'+='+Math.max(innerHeight*.68,document.getElementById('privacy')!.offsetHeight-innerHeight*.22),scrub:.42}
       })
       privacy.from('.vault',{rotateY:-30,rotateX:14,scale:.75,duration:1.5},0)
         .from('.wafer',{yPercent:i=>110-i*82,rotation:i=>i*16-18,opacity:0,stagger:.12,duration:.72},0)
@@ -108,7 +108,7 @@ function App(){
         .from('.shackle',{y:-22,rotation:24,transformOrigin:'85% 95%',duration:.42},1.02)
         .from('.pulse',{scale:.35,opacity:0,stagger:.09,duration:.55},1.15)
         .from('.privacy-copy li',{opacity:0,x:26,stagger:.25,duration:.46},.36)
-        .from('.privacy-copy svg path',{strokeDashoffset:1,duration:.35,stagger:.15},1.08)
+        .from('.privacy-copy svg path',{strokeDashoffset:1,duration:.27,stagger:.13},.91)
     })
     return ()=>mm.revert()
   },[])
