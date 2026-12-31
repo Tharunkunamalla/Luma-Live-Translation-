@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                         }, enabled = source != "auto" && target in sources) { Text("⇄") }
                         TextButton({ picker = "Target" }, Modifier.weight(1f)) { Text(name(target)) }
                     }
-                    Text("Choose an app with visible Latin-script captions. Draw over the preview. Only the selected area goes to on-device OCR. Stop anytime in the overlay or notification.", color = orchid)
+                    Text("Choose an app with visible Latin-script captions. Open your content, tap Select area and draw on the preview. Only the selected area goes to on-device OCR. Stop anytime in the overlay or notification.", color = orchid)
                     if (notice.isNotEmpty()) Text(notice, color = gold)
                     Button({
                         notice = ""
@@ -113,6 +113,12 @@ class MainActivity : ComponentActivity() {
                         else overlay.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                     }, Modifier.fillMaxWidth().heightIn(min = 58.dp)) { Text("Select caption area") }
                     TextButton({ sample = true }) { Text("Try a sample") }
+                    Models(source,target) {
+                        source="auto"
+                        target="en"
+                        motion=true
+                        scope.launch { preferences.edit { it.clear() } }
+                    }
                     Inputs(source,target)
                     Text("First use downloads language models. No microphone or caption history.", fontSize = 13.sp)
                 }
