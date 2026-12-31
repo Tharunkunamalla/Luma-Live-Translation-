@@ -45,34 +45,78 @@ const faq=[
   ['Why is my preview blank?', 'Some players and apps protect their screens or block overlays. Try a permitted source with visible captions. Luma cannot read hidden content.'],
   ['How do I stop sharing?', 'Tap Stop on the floating panel or its notification. Pause suspends reading while sharing stays active. Locking the phone ends the session.']
 ]
-type Release={file:string,version:string,bytes:number,date:string,sha256:string,minAndroid:string}
+type Release={file:string,date:string,bytes:number,sha256:string}
 const preview:Release={
-  file:'https://github.com/Tharunkunamalla/Luma-Live-Translation-/releases/download/v0.1.0-preview.1/Luma-0.1.0-debug.apk',
-  version:'0.1.0-debug',bytes:151084822,date:'2026-12-31',minAndroid:'10',
+  file:'',bytes:151084822,date:'2026-12-31',
   sha256:'18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776'
 }
+
 function useAndroidBuild(){
-  const [build,set]=useState<Release>()
+  const [build,set]=useState(preview)
+  const [status,report]=useState('')
   useEffect(()=>{
     if(location.protocol==='file:') return
-    fetch('./release.json').then(r=>r.json()).then(async (v:Release)=>{
+    fetch('./release.json',{cache:'no-store'}).then(r=>r.json()).then(async (v:Release)=>{
       if(!v || !/^luma-[a-z0-9.-]+\.apk$/i.test(v.file) || !/^[a-f0-9]{64}$/.test(v.sha256)) return
       const head=await fetch('./'+v.file,{method:'HEAD'})
-      if(head.ok && Number(head.headers.get('content-length'))===v.bytes && v.bytes>0) set(v)
+      if(head.ok && Number(head.headers.get('content-length'))===v.bytes && v.bytes>0) set({...v,file:'./'+v.file})
     }).catch(()=>{})
   },[])
-  return build ? {...build,file:'./'+build.file} : preview
+  async function save(){
+    if(status.startsWith('Preparing')) return
+    report('Preparing…')
+    try{
+      // Standalone HTML and source checkouts can lack a bundled APK.
+      const chunks: ArrayBuffer[]=[]
+      let next=0,done=0
+      async function worker(){
+        while(next<8){
+          const index=next++
+          const suffix=String(index).padStart(2,'0')
+          for(const base of ['https://raw.githubusercontent.com/Tharunkunamalla/Luma-Live-Translation-/c4313acfccd388e513667f91d74881850743f134/','https://cdn.jsdelivr.net/gh/Tharunkunamalla/Luma-Live-Translation-@c4313acfccd388e513667f91d74881850743f134/']){
+            try{
+              const response=await fetch(base+'part-'+suffix,{credentials:'omit',signal:AbortSignal.timeout(60000)})
+              if(!response.ok) continue
+              const data=await response.arrayBuffer()
+              if(data.byteLength!==(index===8-1?3326589:8388608)) continue
+              chunks[index]=data
+              break
+            }catch{ /* Try the second host. */ }
+          }
+          if(!chunks[index]) throw Error('Missing APK data')
+          report('Preparing '+Math.round(++done/8*95)+'%')
+        }
+      }
+      const results=await Promise.allSettled([worker(),worker(),worker()])
+      if(results.some(r=>r.status==='rejected')) throw Error('Download incomplete')
+      const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
+      const bytes=await new Response(stream).arrayBuffer()
+      const digest=await crypto.subtle.digest('SHA-256',bytes)
+      const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+      if(bytes.byteLength!==preview.bytes || hex!==preview.sha256) throw Error('Wrong file')
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}))
+      link.download='Luma.apk'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(()=>URL.revokeObjectURL(link.href),90000)
+      report('')
+    }catch{ report('Retry download') }
+  }
+  function button(label:string){
+    return build.file ? <a className="primary" download="Luma.apk" href={build.file}>{label}</a> :
+      <button className="primary" disabled={status.startsWith('Preparing')} onClick={save} aria-live="polite">{status||label}</button>
+  }
+  return {date:build.date,button}
 }
-function Download({build}:{build:Release}){
+function Download({build}:{build:ReturnType<typeof useAndroidBuild>}){
   return <section id="download"><Lens/><div>
     <h2>Get <em>Luma.</em></h2>
-    <a className="primary" download href={build.file}>Download Android APK ↓</a>
-      <p>{build.date} · Android {build.minAndroid}+ · {(build.bytes/1048576).toFixed(1)} MB</p>
-      <code>SHA-256 {build.sha256}</code><p>{build.version.endsWith('-debug') && 'Debug build for testing. '}Open the APK on your Android phone to install it.</p>
-    <a href="#demo">Try the demo ↗</a></div>
-  </section>
+    {build.button('Download Android APK ↓')}
+    <p>Updated <time dateTime={build.date}>{build.date}</time></p>
+  </div></section>
 }
-
 
 const scenes=[
   ['Films','Regarde comme le ciel est bleu.','Look how blue the sky is.'],
@@ -133,7 +177,7 @@ function App(){
         <section className="intro">
           <h1>Stay in the<br/><em>conversation.</em></h1>
           <p>Draw a box around live captions. Read them in your language, right over the app you’re using.</p>
-          <div className="buttons"><a className="primary" download href={build.file}>↓　Download Android APK</a><a href="#demo">▷　Try the demo</a></div>
+          <div className="buttons">{build.button('↓　Download Android APK')}<a href="#demo">▷　Try the demo</a></div>
         </section>
         <section className="cinema" id="how"><div className="sticky">
           <Lens/><Film/>
