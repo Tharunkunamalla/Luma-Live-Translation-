@@ -1,0 +1,27 @@
+name: Prepare browser APK mirror
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apk-mirror.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror only the pinned, signed APK in bounded chunks
+        run: |
+          curl --retry 4 -fsSL 'https://github.com/Tharunkunamalla/Luma-Live-Translation-/releases/download/v0.1.0-preview.1/Luma-0.1.0-debug.apk' -o "$RUNNER_TEMP/Luma.apk"
+          echo "18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776  $RUNNER_TEMP/Luma.apk" | sha256sum -c -
+          git switch --orphan apk-preview-1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gzip -n -6 -c "$RUNNER_TEMP/Luma.apk" | split -b 8M -d - part-
+          cat part-* | gzip -dc | cmp - "$RUNNER_TEMP/Luma.apk"
+          wc -c part-*
+          git add -- part-*
+          git commit -m "Mirror verified Luma preview for direct browser downloads"
+          git push origin HEAD:refs/heads/apk-preview-1
+          git rev-parse HEAD
