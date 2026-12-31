@@ -30,6 +30,7 @@ dependencies {
     implementation("com.google.mlkit:language-id:17.0.6")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
+    debugImplementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     debugImplementation("androidx.camera:camera-camera2:1.4.2")
     debugImplementation("androidx.camera:camera-lifecycle:1.4.2")
     debugImplementation("androidx.camera:camera-view:1.4.2")
