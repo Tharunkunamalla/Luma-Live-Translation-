@@ -169,7 +169,7 @@ function App(){
         <section className="intro">
           <h1>Stay in the<br/><em>conversation.</em></h1>
           <p>Draw a box around live captions. Read them in your language, right over the app you’re using.</p>
-          <div className="buttons">{build.button('↓　Download Android APK')}<a href="#demo">▷　Try the demo</a></div>
+          <div className="buttons">{build.button('Download Android APK')}<a href="#demo">▷　Try the demo</a></div>
         </section>
         <section className="cinema" id="how"><div className="sticky">
           <Lens/><Film/>
