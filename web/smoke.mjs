@@ -40,10 +40,9 @@ try {
     assert.equal(await page.locator('details[open]').count(),1)
     await page.locator('header .outline').click()
     assert.equal(await page.locator('#download time').count(),1)
-    assert.doesNotMatch(await page.locator('#download').innerText,/debug|SHA-256|MB/i)
+    assert.doesNotMatch(await page.locator('#download').innerText(),/debug|SHA-256|MB/i)
     if(width===1440){
       const before=page.url()
-      const files=[]
       // Exercise the unbundled preview without permitting a release redirect.
       for(const selector of ['#download .primary','.intro .primary']){
         const pending=page.waitForEvent('download',{timeout:155000})
@@ -54,7 +53,6 @@ try {
         assert.equal(createHash('sha256').update(bytes).digest('hex'),'18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776')
         assert.equal(page.url(),before)
         console.log(selector,bytes.length,'bytes verified')
-        files.push(bytes.length)
       }
     }
     assert.deepEqual(errors,[])
