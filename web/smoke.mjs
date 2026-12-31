@@ -1,4 +1,6 @@
 import {chromium} from 'playwright'
+import {createHash} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch()
 try {
@@ -37,11 +39,24 @@ try {
     await page.locator('summary').first().click()
     assert.equal(await page.locator('details[open]').count(),1)
     await page.locator('header .outline').click()
-    const direct = page.locator('#download a[download]')
-    const expected = 'https://github.com/Tharunkunamalla/Luma-Live-Translation-/releases/download/v0.1.0-preview.1/Luma-0.1.0-debug.apk'
-    assert.equal(await direct.getAttribute('href'),expected)
-    assert.equal(await page.locator('.intro a[download]').getAttribute('href'),expected)
-    assert.equal(await page.locator('a[href*="/actions/"]').count(),0)
+    assert.equal(await page.locator('#download time').count(),1)
+    assert.doesNotMatch(await page.locator('#download').innerText,/debug|SHA-256|MB/i)
+    if(width===1440){
+      const before=page.url()
+      const files=[]
+      // Exercise the unbundled preview without permitting a release redirect.
+      for(const selector of ['#download .primary','.intro .primary']){
+        const pending=page.waitForEvent('download',{timeout:155000})
+        await page.locator(selector).click()
+        const download=await pending
+        assert.equal(download.suggestedFilename(),'Luma.apk')
+        const bytes=await readFile(await download.path())
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),'18a82f46afc852ffd5cc9b9ed52080e62a017b2e20bf0379b1ea1e1814754776')
+        assert.equal(page.url(),before)
+        console.log(selector,bytes.length,'bytes verified')
+        files.push(bytes.length)
+      }
+    }
     assert.deepEqual(errors,[])
     console.log(width,'passed')
     await page.close()
