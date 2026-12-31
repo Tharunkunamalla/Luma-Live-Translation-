@@ -1,11 +1,13 @@
 # Verification
 
-## Local results
+## Verified preview
 
-- Kotlin compiler and JUnit 4.13.2 ran the four standalone caption tests. They cover normalized crop bounds, corrections, duplicates, brief gaps, revision changes, sustained updates and cache key separation.
-- Kotlin syntax parsing and XML checks are separate from compilation. The offline Gradle assemble attempt stopped at Android plugin resolution. The Android SDK and ML Kit artifacts were unavailable. No signed build or device test is claimed.
-- TypeScript and Vite production builds passed using locally available dependency copies. A fresh npm install was unavailable. The Three.js module is deferred and exceeds the default Vite chunk warning threshold.
-- Chromium exercised the built site using local asset routing and a self-contained HTML preview at 360, 768 and 1440 pixels. Checked overflow, reduced motion, Telugu selection, pointer dragging, keyboard movement and resizing, playback controls, reset, FAQ and pending download state. External fonts were blocked during testing. Touch hardware, remote hosting and an actual APK download remain untested.
+[Build 52945524472](https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./actions/runs/52945524472) passed all four jobs on 31 December 2026.
+
+- Android compiled debug and release Kotlin, passed the caption unit tests, assembled the debug APK and verified its signature. The tests exercise crop bounds, corrections, duplicates, brief gaps, revision changes, sustained updates and translation cache keys.
+- The Android 14 emulator installed the APK, opened Caption lens, displayed the static French to English sample, opened Settings and reset preferences. This does not verify OCR or translation over another app.
+- A fresh npm install, TypeScript, Vite and Chromium passed. The site was checked at 360, 768 and 1440 pixels with Telugu selection, resizing, pointer and keyboard movement, playback controls, reset, FAQ and the pending state. External fonts were blocked in the browser tests.
+- The packaging job served the built site locally, fetched its generated release manifest, downloaded the APK over HTTP and compared every byte with the Android job output. The APK hash for this specific run is `187da30b67d5ef9c6e0ffb4d30615188eb9933eba4e3cd4a31f29e5549309ef5`. New builds can differ.
 
 ## Before release
 
