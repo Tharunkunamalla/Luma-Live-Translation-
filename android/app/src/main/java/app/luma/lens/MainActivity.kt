@@ -59,17 +59,17 @@ class MainActivity : ComponentActivity() {
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
-        source = state?.getString("from") ?: source
-        target = state?.getString("to") ?: target
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        source = savedInstanceState?.getString("from") ?: source
+        target = savedInstanceState?.getString("to") ?: target
         setContent {
             val scope = rememberCoroutineScope()
             var picker by remember { mutableStateOf("") }
             var sample by rememberSaveable { mutableStateOf(false) }
             var motion by rememberSaveable { mutableStateOf(true) }
             LaunchedEffect(Unit) {
-                if (state == null) target = preferences.data.first()[targetKey] ?: "en"
+                if (savedInstanceState == null) target = preferences.data.first()[targetKey] ?: "en"
             }
             MaterialTheme(colorScheme = darkColorScheme(primary = gold, background = ink,
                 surface = Color(0xFF211921), onPrimary = ink, onSurface = Color(0xFFF6F0E6))) {
@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
                         scope.launch { preferences.edit { it.clear() } }
                     }
                     Inputs(source,target)
-                    Text("First use downloads language models. No microphone or caption history.", fontSize = 13.sp)
+                    Text("The lens downloads models on first use. It uses no microphone and saves no caption history.", fontSize = 13.sp)
                 }
                 if (sample) AlertDialog(onDismissRequest = { sample = false },
                     title = { Text("Sample · French → English") },
