@@ -2,6 +2,17 @@
 
 Stay in the conversation. Select a caption block and read a translation over an Android app.
 
+## Try a build
+
+Open [Luma builds](https://github.com/Tharunkunamalla/-Luma-Live-Translation-Anywhere./actions/workflows/verify.yml) while signed in to GitHub. Select a successful run and scroll to Artifacts. Each download is a ZIP.
+
+- **Luma-Android-debug** contains app-debug.apk and SHA256SUMS. Extract the archive, compare the APK hash with SHA256SUMS and open the APK on an Android 10+ test phone. CI builds use temporary debug keys. A different key prevents an in-place upgrade. Use a separate test device or profile to preserve existing app data.
+- **Luma-site-with-APK** contains the built React website, the same APK and its generated metadata. Extract the ZIP and run `python -m http.server 4173 --bind 127.0.0.1` inside the folder containing index.html. Open [the local site](http://127.0.0.1:4173/). The download button checks the file size before appearing.
+- **Luma-React** contains just the website with its interactive simulation. This version shows Build pending when there is no APK alongside it.
+- **Android-sample-screens** contains screenshots from the emulator when available. No personal screen data is used in this test.
+
+Workflow artifacts expire. Run the build again to generate fresh archives. No Play Store or public website deployment is configured.
+
 ## Android preview
 
 Use Android Studio, JDK 17 and SDK platform 36. Gradle needs access to Google Maven, Maven Central and the Gradle plugin portal. Open the android directory. Set ANDROID_HOME to the SDK directory or let Studio create local.properties. Use a physical Android 10+ phone with USB debugging enabled.
