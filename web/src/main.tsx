@@ -98,7 +98,17 @@ function App(){
         gsap.from(el,{y:72,opacity:0,duration:.85,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 94%',toggleActions:'play none none reverse'}})
       })
       gsap.utils.toArray<HTMLElement>('.belt').forEach((el,i)=>gsap.fromTo(el,{xPercent:i?-24:0},{xPercent:i?0:-24,ease:'none',scrollTrigger:{trigger:'.languages',start:'top bottom',end:'bottom top',scrub:true}}))
-      gsap.to('.shield',{rotation:360,ease:'none',scrollTrigger:{trigger:'#privacy',start:'top bottom',end:'bottom top',scrub:true}})
+      const privacy=gsap.timeline({
+        defaults:{ease:'power1.inOut'},
+        scrollTrigger:{trigger:'#privacy',start:'top 82%',end:'bottom 78%',scrub:.55}
+      })
+      privacy.from('.vault',{rotateY:-30,rotateX:14,scale:.75,duration:1.5},0)
+        .from('.wafer',{yPercent:i=>110-i*82,rotation:i=>i*16-18,opacity:0,stagger:.12,duration:.72},0)
+        .from('.padlock',{yPercent:-60,scale:.62,opacity:0,duration:.65},.45)
+        .from('.shackle',{y:-22,rotation:24,transformOrigin:'85% 95%',duration:.42},1.02)
+        .from('.pulse',{scale:.35,opacity:0,stagger:.09,duration:.55},1.15)
+        .from('.privacy-copy li',{opacity:0,x:26,stagger:.25,duration:.46},.36)
+        .from('.privacy-copy svg path',{strokeDashoffset:1,duration:.35,stagger:.15},1.08)
     })
     return ()=>mm.revert()
   },[])
@@ -136,8 +146,37 @@ function App(){
         <div className="buttons">{scenes.map(([name],i)=><button key={name} aria-pressed={i===scene} onClick={()=>select(i)}>{name}</button>)}</div></div>
         <div key={scene} className="example"><span>{scenes[scene][1]}</span><div><Lens small/>{scenes[scene][2]}</div></div>
       </section>
-      <section className="split" id="privacy"><div className="seal"><div className="shield"><Lens small/></div><svg viewBox="0 0 64 64" width="68" stroke="currentColor" fill="none" strokeWidth="4"><rect x="12" y="26" width="40" height="32" rx="8"/><path d="M20 26V16a12 12 0 0 1 24 0v10M32 38v9"/></svg></div>
-        <div className="rise"><h2>On your <em>device.</em></h2><p>Download your language models once to translate offline. The screen lens saves no caption history and uses no microphone.</p><p>Android asks before sharing. Stop from the floating panel or notification at any time.</p></div></section>
+      <section id="privacy">
+        <div className="privacy-scene split">
+          <div className="vault-art" aria-hidden="true">
+            <div className="vault">
+              <div className="pulse"/><div className="pulse"/><div className="pulse"/>
+              {[0,1,2].map(layer=><div key={layer} className={'wafer layer-'+layer}>
+                <div>{layer===1 && <Lens small/>}</div>
+              </div>)}
+              <svg viewBox="0 0 180 200" className="padlock">
+                <defs>
+                  <linearGradient id="metal"><stop stopColor="#6c98df"/><stop offset=".24" stopColor="white"/><stop offset=".7" stopColor="#a5cfff"/><stop offset="1" stopColor="#527ed8"/></linearGradient>
+                  <linearGradient id="enamel" x2=".55" y2="1"><stop stopColor="#8cceff"/><stop offset=".46" stopColor="#377bff"/><stop offset="1" stopColor="#073bd8"/></linearGradient>
+                </defs>
+                <g className="shackle" fill="none">
+                  <path d="M48 99V64a42 42 0 0 1 84 0v35" stroke="#3362c9" strokeWidth="23"/>
+                  <path d="M48 99V64a42 42 0 0 1 84 0v35" stroke="url(#metal)" strokeWidth="19"/>
+                </g>
+                <rect x="17" y="80" width="146" height="112" rx="30" fill="#072c9d"/>
+                <rect x="17" y="74" width="146" height="112" rx="30" fill="url(#enamel)" stroke="#afdcff" strokeWidth="2"/>
+                <path fill="white" d="M83 130a14 14 0 1 1 14 0l4 22H79Z"/>
+              </svg>
+            </div>
+          </div>
+          <div className="privacy-copy">
+            <h2>On your<br/><em>device.</em></h2>
+            <p>Download your language models once. After that, the caption lens can translate even in airplane mode.</p>
+            <ul>{['Only the selected area goes to text recognition.','No microphone or saved caption history.','Stop sharing anytime from the overlay or notification.'].map(line=>
+              <li key={line}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" pathLength="1" strokeDasharray="1"/></svg>{line}</li>)}</ul>
+          </div>
+        </div>
+      </section>
       <section id="faq" className="split"><h2 className="rise">Good to <em>know.</em></h2><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
       <Download/>
     </main>
